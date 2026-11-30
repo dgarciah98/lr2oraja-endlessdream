@@ -1,5 +1,6 @@
 package bms.player.beatoraja;
 
+import bms.player.beatoraja.audio.SurroundSystem;
 import com.badlogic.gdx.math.MathUtils;
 
 /**
@@ -71,6 +72,17 @@ public class AudioConfig implements Validatable {
 	private boolean useSurroundAudio = false;
 
 	private String surroundSystem = "Upmix 7.1";
+
+	/*
+	 * Initialize with half max channel amount (7.1 -> 8/2 values)
+	 * Indexes correspond to each pair of speakers:
+	 * 0 = Front L+R
+	 * 1 = Center + LFE
+	 * 2 = Rear L+R
+	 * 3 = Side L+R
+	 */
+	private float[] speakerVolumes = new float[4];
+	private boolean[] enabledSpeakers = new boolean[4];
 
 	public DriverType getDriver() {
 		return driver;
@@ -191,6 +203,9 @@ public class AudioConfig implements Validatable {
 		systemvolume = MathUtils.clamp(systemvolume, 0f, 1f);
 		keyvolume = MathUtils.clamp(keyvolume, 0f, 1f);
 		bgvolume = MathUtils.clamp(bgvolume, 0f, 1f);
+		for(int i = 0; i < speakerVolumes.length; i++) {
+			speakerVolumes[i] = MathUtils.clamp(speakerVolumes[i], 0f, 1f);
+		}
 		return true;
 	}
 
@@ -208,6 +223,22 @@ public class AudioConfig implements Validatable {
 
 	public void setSurroundSystem(String surroundSystem) {
 		this.surroundSystem = surroundSystem;
+	}
+
+	public float[] getSpeakerVolumes() {
+		return speakerVolumes;
+	}
+
+	public void setSpeakerVolume(float speakerVolume, int idx) {
+		this.speakerVolumes[idx] = speakerVolume;
+	}
+
+	public boolean[] getEnabledSpeakers() {
+		return enabledSpeakers;
+	}
+
+	public void setEnabledSpeaker(boolean enable, int idx) {
+		this.enabledSpeakers[idx] = enable;
 	}
 
 	public enum DriverType {

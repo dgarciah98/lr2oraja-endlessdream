@@ -36,6 +36,8 @@ public class PortAudioDriver extends AbstractAudioDriver<PCM> implements Runnabl
 
 	private SurroundSystem surroundSystem = SurroundSystem.STEREO;
 
+	private static AudioConfig audioConfig;
+
 	public static DeviceInfo[] getDevices() {
 		if(devices == null) {
 			PortAudio.initialize();
@@ -50,7 +52,7 @@ public class PortAudioDriver extends AbstractAudioDriver<PCM> implements Runnabl
 
 	public PortAudioDriver(Config config) {
 		super(config.getSongResourceGen());
-		AudioConfig audioConfig = config.getAudioConfig();
+		audioConfig = config.getAudioConfig();
 		DeviceInfo[] devices = getDevices();
 		// Get the default device and setup the stream parameters.
 		int deviceId = 0;
@@ -256,8 +258,14 @@ public class PortAudioDriver extends AbstractAudioDriver<PCM> implements Runnabl
 							// Valid for stereo and upmixing 7.1/5.1 surround systems
 							for (int ch = 0; ch < channels; ch += 2) {
 								// Assuming ch = 2 and ch = 3 corresponds to Center and LFE channels respectively
-								buffer[i + ch] = ch == 2 ? wav_l/2 + wav_r/2 : wav_l;
-								buffer[i + ch + 1] = ch == 2 ? wav_l/2 + wav_r/2 : wav_r;
+								float speakerVolume = audioConfig.getSpeakerVolumes()[ch/2];
+								boolean isSpeakerEnabled = audioConfig.getEnabledSpeakers()[ch/2];
+								if(isSpeakerEnabled) {
+									buffer[i + ch] = (ch == 2 ? (wav_l + wav_r) / 2 : wav_l) * speakerVolume;
+									if (ch + 1 <= channels) {
+										buffer[i + ch + 1] = (ch == 2 ? (wav_l + wav_r) / 2 : wav_r) * speakerVolume;
+									}
+								}
 							}
 					}
 				}						

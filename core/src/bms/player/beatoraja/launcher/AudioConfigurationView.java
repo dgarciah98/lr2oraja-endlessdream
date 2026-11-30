@@ -4,6 +4,7 @@ import bms.player.beatoraja.AudioConfig;
 import bms.player.beatoraja.AudioConfig.DriverType;
 import bms.player.beatoraja.AudioConfig.FrequencyType;
 import bms.player.beatoraja.audio.PortAudioDriver;
+import bms.player.beatoraja.audio.SurroundSystem;
 import com.portaudio.DeviceInfo;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
@@ -63,8 +64,13 @@ public class AudioConfigurationView implements Initializable {
 	private CheckBox useSurroundAudio;
 	@FXML
 	private ComboBox<String> surroundSystem;
+	@FXML
+	private List<Slider> speakerVolumeSliders;
+	@FXML
+	private List<Spinner<Double>> speakerVolumeSpinners;
 
 	private AudioConfig config;
+	private int audioChannels = 2;
 
 	@Override
 	public void initialize(URL arg0, ResourceBundle arg1) {
@@ -78,11 +84,16 @@ public class AudioConfigurationView implements Initializable {
 		bindSliderToSpinner(systemVolumeSlider, systemVolumeSpinner);
 		bindSliderToSpinner(keyVolumeSlider, keyVolumeSpinner);
 		bindSliderToSpinner(bgVolumeSlider, bgVolumeSpinner);
+
+		for(int i = 0; i < audioChannels/2; i++) {
+			bindSliderToSpinner(speakerVolumeSliders.get(i), speakerVolumeSpinners.get(i));
+		}
 	}
 
 	public void update(AudioConfig config) {
 		this.config = config;
 
+		this.audioChannels = SurroundSystem.getSurround(config.getSurroundSystem()).channels;
 		audio.setValue(config.getDriver());
 		audiobuffer.getValueFactory().setValue(config.getDeviceBufferSize());
 		audiosim.getValueFactory().setValue(config.getDeviceSimultaneousSources());
@@ -97,8 +108,13 @@ public class AudioConfigurationView implements Initializable {
 		loopCourseResultSound.setSelected(config.isLoopCourseResultSound());
 		useSurroundAudio.setSelected(config.useSurroundAudio());
 		surroundSystem.setValue(config.getSurroundSystem());
+		for(int i = 0; i < audioChannels/2; i++) {
+			speakerVolumeSliders.get(i).setValue(config.getSpeakerVolumes()[i]);
+		}
+
 		updateAudioDriver();
 		updateNormalizeVolume();
+		updateSurroundSystem();
 	}
 
 	public void commit() {
@@ -117,6 +133,11 @@ public class AudioConfigurationView implements Initializable {
 		config.setLoopCourseResultSound(loopCourseResultSound.isSelected());
 		config.setUseSurroundAudio(useSurroundAudio.isSelected() && !useSurroundAudio.isDisabled());
 		config.setSurroundSystem(surroundSystem.getValue());
+
+		for(int i = 0; i < audioChannels/2; i++) {
+			config.setSpeakerVolume((float) speakerVolumeSliders.get(i).getValue(), i);
+			config.setEnabledSpeaker(!speakerVolumeSliders.get(i).isDisabled(), i);
+		}
 	}
 
 	@FXML
@@ -130,8 +151,21 @@ public class AudioConfigurationView implements Initializable {
 
 	@FXML
 	public void updateSurroundSystem() {
-		boolean enabled = !useSurroundAudio.isSelected();
-		surroundSystem.setDisable(enabled);
+		boolean enabled = useSurroundAudio.isSelected();
+		surroundSystem.setDisable(!enabled);
+		if(enabled) {
+			int channels = SurroundSystem.getSurround(surroundSystem.getValue()).channels;
+			if (channels != audioChannels)
+				audioChannels = channels;
+		} else if (surroundSystem.isDisabled()) {
+			audioChannels = 2;
+		}
+
+		for (int i = 1; i < speakerVolumeSliders.size(); i++) {
+			speakerVolumeSliders.get(i).setDisable(!enabled || !(i < audioChannels/2));
+			speakerVolumeSpinners.get(i).setDisable(!enabled || !(i < audioChannels/2));
+		}
+
 	}
 
     @FXML
@@ -144,6 +178,10 @@ public class AudioConfigurationView implements Initializable {
 			audiosim.setDisable(false);
 			useSurroundAudio.setDisable(true);
 			surroundSystem.setDisable(true);
+			for (int i = 1; i < speakerVolumeSliders.size(); i++) {
+				speakerVolumeSliders.get(i).setDisable(true);
+				speakerVolumeSpinners.get(i).setDisable(true);
+			}
 			break;
 		case PortAudio:
 			try {
@@ -166,6 +204,10 @@ public class AudioConfigurationView implements Initializable {
 				audiosim.setDisable(false);
 				useSurroundAudio.setDisable(false);
 				surroundSystem.setDisable(!useSurroundAudio.isSelected());
+				for (int i = 1; i < speakerVolumeSliders.size(); i++) {
+					speakerVolumeSliders.get(i).setDisable(!useSurroundAudio.isSelected());
+					speakerVolumeSpinners.get(i).setDisable(!useSurroundAudio.isSelected());
+				}
 
 //				PortAudio.terminate();
 			} catch(Throwable e) {

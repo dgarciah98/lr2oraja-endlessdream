@@ -13,6 +13,7 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import java.util.ArrayList?>
 
 <VBox xmlns="http://javafx.com/javafx/8.0.65" xmlns:fx="http://javafx.com/fxml/1" fx:controller="bms.player.beatoraja.launcher.AudioConfigurationView">
 	<padding>
@@ -68,13 +69,75 @@
 	</HBox>
 	<HBox prefHeight="40.0" prefWidth="300.0">
 		<CheckBox fx:id="useSurroundAudio" onAction="#updateSurroundSystem" prefHeight="24.0" prefWidth="300.0" text="%USE_SURROUND_AUDIO"/>
-		<Label prefHeight="23.0" prefWidth="150.0"
-			   text="%SURROUND_SYSTEM">
+		<Label prefHeight="23.0" prefWidth="150.0" text="%SURROUND_SYSTEM">
 			<HBox.margin>
 				<Insets left="10.0" />
 			</HBox.margin>
 		</Label>
-		<ComboBox fx:id="surroundSystem" prefWidth="150.0" />
+		<ComboBox fx:id="surroundSystem" onAction="#updateSurroundSystem" prefWidth="150.0"/>
+	</HBox>
+	<fx:define>
+		<!-- create panes and store them in a list -->
+		<ArrayList fx:id="speakerVolumeSliders">
+			<Slider fx:id="frontVolumeSlider" blockIncrement="0.1" majorTickUnit="0.1" max="1.0" minorTickCount="5" prefHeight="30.0" prefWidth="200.0" value="1.0" />
+			<Slider fx:id="centerLFEVolumeSlider" blockIncrement="0.1" majorTickUnit="0.1" max="1.0" minorTickCount="5" prefHeight="30.0" prefWidth="200.0" value="1.0" />
+			<Slider fx:id="rearVolumeSlider" blockIncrement="0.1" majorTickUnit="0.1" max="1.0" minorTickCount="5" prefHeight="30.0" prefWidth="200.0" value="1.0" />
+			<Slider fx:id="sideVolumeSlider" blockIncrement="0.1" majorTickUnit="0.1" max="1.0" minorTickCount="5" prefHeight="30.0" prefWidth="200.0" value="1.0" />
+		</ArrayList>
+		<ArrayList fx:id="speakerVolumeSpinners">
+			<NumericSpinner fx:id="frontVolumeSpinner" editable="true" prefWidth="70.0">
+				<valueFactory>
+					<SpinnerValueFactory.DoubleSpinnerValueFactory
+							amountToStepBy="0.01" initialValue="1.0" max="1.0" min="0.0" />
+				</valueFactory>
+			</NumericSpinner>
+			<NumericSpinner fx:id="centerLFEVolumeSpinner" editable="true" prefWidth="70.0">
+				<valueFactory>
+					<SpinnerValueFactory.DoubleSpinnerValueFactory
+							amountToStepBy="0.01" initialValue="1.0" max="1.0" min="0.0" />
+				</valueFactory>
+			</NumericSpinner>
+			<NumericSpinner fx:id="rearVolumeSpinner" editable="true" prefWidth="70.0">
+				<valueFactory>
+					<SpinnerValueFactory.DoubleSpinnerValueFactory
+							amountToStepBy="0.01" initialValue="1.0" max="1.0" min="0.0" />
+				</valueFactory>
+			</NumericSpinner>
+			<NumericSpinner fx:id="sideVolumeSpinner" editable="true" prefWidth="70.0">
+				<valueFactory>
+					<SpinnerValueFactory.DoubleSpinnerValueFactory
+							amountToStepBy="0.01" initialValue="1.0" max="1.0" min="0.0" />
+				</valueFactory>
+			</NumericSpinner>
+		</ArrayList>
+	</fx:define>
+	<HBox prefHeight="20.0" prefWidth="730.0">
+		<Label prefHeight="20.0" prefWidth="180.0" text="%SPEAKER_VOLUME_SETTINGS" style="-fx-font-weight: bold;"/>
+	</HBox>
+	<HBox prefHeight="30.0" prefWidth="730.0" visible="${!frontVolumeSlider.disabled}" managed="${!frontVolumeSlider.disabled}">
+		<Label prefHeight="25.0" prefWidth="180.0" text="%FRONT_SPEAKERS" />
+		<fx:reference source="frontVolumeSlider" />
+		<fx:reference source="frontVolumeSpinner" />
+	</HBox>
+	<HBox prefHeight="30.0" prefWidth="730.0" visible="${!centerLFEVolumeSlider.disabled}" managed="${!centerLFEVolumeSlider.disabled}">
+		<Label prefHeight="25.0" prefWidth="180.0" text="%CENTER_LFE_SPEAKERS" />
+		<fx:reference source="centerLFEVolumeSlider" />
+		<fx:reference source="centerLFEVolumeSpinner" />
+	</HBox>
+	<HBox prefHeight="30.0" prefWidth="730.0" visible="${!rearVolumeSlider.disabled}" managed="${!rearVolumeSlider.disabled}">
+		<Label prefHeight="25.0" prefWidth="180.0" text="%REAR_SPEAKERS" />
+		<fx:reference source="rearVolumeSlider" />
+		<fx:reference source="rearVolumeSpinner" />
+	</HBox>
+	<HBox prefHeight="30.0" prefWidth="730.0" visible="${!sideVolumeSlider.disabled}" managed="${!sideVolumeSlider.disabled}">
+		<Label prefHeight="30.0" prefWidth="180.0" text="%SIDE_SPEAKERS" />
+		<fx:reference source="sideVolumeSlider" />
+		<fx:reference source="sideVolumeSpinner" />
+	</HBox>
+
+	<HBox prefHeight="10.0" />
+	<HBox prefHeight="20.0" prefWidth="730.0">
+		<Label prefHeight="20.0" prefWidth="180.0" text="%GAME_VOLUME_SETTINGS" style="-fx-font-weight: bold;"/>
 	</HBox>
 	<HBox prefHeight="30.0" prefWidth="730.0">
 		<Label prefHeight="25.0" prefWidth="150.0" text="%SYSTEM_VOLUME" />

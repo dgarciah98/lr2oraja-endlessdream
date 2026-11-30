@@ -47,6 +47,7 @@ public class ImGuiRenderer {
     private static ImBoolean SHOW_PERFORMANCE_MONITOR = new ImBoolean(false);
     private static ImBoolean SHOW_SKIN_MENU = new ImBoolean(false);
     private static ImBoolean SHOW_MISC_SETTING = new ImBoolean(false);
+    private static ImBoolean SHOW_SPEAKER_VOLUME_SETTINGS = new ImBoolean(false);
 
 
     public static void init() {
@@ -124,6 +125,7 @@ public class ImGuiRenderer {
                 PerformanceMonitor.reloadEventTree();
             }
             ImGui.checkbox("Show Misc Setting Window", SHOW_MISC_SETTING);
+            ImGui.checkbox("Show Speaker Volume Settings Window", SHOW_SPEAKER_VOLUME_SETTINGS);
 
             if (SHOW_FREQ_PLUS.get()) {
                 FreqTrainerMenu.show(SHOW_FREQ_PLUS);
@@ -155,6 +157,9 @@ public class ImGuiRenderer {
             }
             if (SHOW_MISC_SETTING.get()) {
                 MiscSettingMenu.show(SHOW_MISC_SETTING);
+            }
+            if (SHOW_SPEAKER_VOLUME_SETTINGS.get()) {
+                SpeakerVolumeMenu.show(SHOW_SPEAKER_VOLUME_SETTINGS);
             }
 
             if (ImGui.treeNode("Endless Dream Debug Information")) {
