@@ -65,7 +65,9 @@ public class PortAudioDriver extends AbstractAudioDriver<PCM> implements Runnabl
 		DeviceInfo deviceInfo = devices[ deviceId ];
 		
 		setSampleRate(audioConfig.getSampleRate() <= 0 ? (int)deviceInfo.defaultSampleRate : audioConfig.getSampleRate());
-
+		// Assign AbstractAudioDriver channels for PCM decoding, handling and mixing
+		// Since this is for decoding stereo audio and mirroring it if desired, keep it as is
+		channels = 2;
 //		System.out.println( "  deviceId    = " + deviceId );
 //		System.out.println( "  sampleRate  = " + sampleRate );
 //		System.out.println( "  device name = " + deviceInfo.name );
@@ -228,12 +230,9 @@ public class PortAudioDriver extends AbstractAudioDriver<PCM> implements Runnabl
 								wav_r += ((float) sample.getShort((input.pos+1 + input.pcm.start) * 2)) * input.volume / Short.MAX_VALUE;																
 							} else if(input.pcm instanceof ShortPCM) {
 								final short[] sample = (short[]) input.pcm.sample;
-								// ignore if position goes over sample length
-								if(!(input.pos+1 >= sample.length)) {
-									wav_l += ((float) sample[(input.pos + input.pcm.start)]) * input.volume / Short.MAX_VALUE;
-									wav_r += ((float) sample[(input.pos+1 + input.pcm.start)]) * input.volume / Short.MAX_VALUE;
-								}
-							} else if(input.pcm instanceof BytePCM) {
+								wav_l += ((float) sample[input.pos + input.pcm.start]) * input.volume / Short.MAX_VALUE;
+								wav_r += ((float) sample[input.pos+1 + input.pcm.start]) * input.volume / Short.MAX_VALUE;
+							} else if (input.pcm instanceof BytePCM) {
 								final byte[] sample = (byte[]) input.pcm.sample;
 								wav_l += ((float) (sample[input.pos + input.pcm.start] - 128)) * input.volume / Byte.MAX_VALUE;
 								wav_r += ((float) (sample[input.pos+1 + input.pcm.start] - 128)) * input.volume / Byte.MAX_VALUE;																
